@@ -52,6 +52,16 @@ export function createChatHandler(deps: ChatHandlerDeps) {
     if (req.approve === false) { await deps.store.cancelPendingAction(id); emit({ type: "delta", text: "Okay — cancelled. Nothing was changed." }); emit({ type: "done" }); return; }
     if (pending.status !== "pending") { emit({ type: "delta", text: "That action was already handled." }); emit({ type: "done" }); return; }
     if (isPendingExpired(pending)) { emit({ type: "error", message: "That request expired — please ask me again." }); emit({ type: "done" }); return; }
+    // Defense-in-depth: re-check the approver's current role in case it was downgraded
+    // after the mutation was staged but before this approval arrives.
+    if (!deps.registry.isToolAllowedForRole(pending.tool_name, auth.role)) {
+      emit({ type: "error", message: "You no longer have permission to apply that change." });
+      emit({ type: "done" });
+      return;
+    }
+    // The claim happens BEFORE executeMutation so a duplicate or slow approval cannot
+    // double-execute. The consequence: if execution fails, the pending row is consumed
+    // and the user must re-issue the request.
     if (!(await deps.store.claimPendingAction(id))) { emit({ type: "delta", text: "That action was already handled." }); emit({ type: "done" }); return; }
 
     try {
