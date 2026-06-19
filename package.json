@@ -17,5 +17,6 @@
     "vitest": "^2.1.0",
     "@types/node": "^22.0.0"
   },
-  "author": "kiva"
+  "author": "kiva",
+  "license": "Apache-2.0"
 }

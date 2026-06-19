@@ -20,5 +20,6 @@
   "dependencies": {
     "@open-leo/core": "workspace:*"
   },
-  "author": "kiva"
+  "author": "kiva",
+  "license": "Apache-2.0"
 }

@@ -430,7 +430,9 @@ Issues and PRs are welcome. Before opening a PR: `pnpm run typecheck && pnpm run
 
 ## License
 
-Recommended: **MIT** (typical for libraries). Add a `LICENSE` file with your name/org as copyright holder before publishing.
+Licensed under the [Apache License 2.0](LICENSE) — Copyright © 2026 Inteltree Ltd (United Kingdom).
+
+Attribution travels with the code: under Apache-2.0 §4, anyone redistributing Open-leo (in source or binary form) must retain the copyright and license notices and reproduce the contents of the [`NOTICE`](NOTICE) file. The license also grants an explicit patent license and reserves trademarks.
 
 ---
 
