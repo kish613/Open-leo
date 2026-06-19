@@ -4,13 +4,29 @@
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
-  "files": ["dist", "src/migrations"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src/migrations"
+  ],
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean && cp -r src/migrations dist/migrations",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
-  "dependencies": { "@open-leo/core": "workspace:*" },
-  "peerDependencies": { "pg": "^8.13.0" },
-  "devDependencies": { "pg": "^8.13.0", "@types/pg": "^8" }
+  "dependencies": {
+    "@open-leo/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "pg": "^8.13.0",
+    "@types/pg": "^8"
+  },
+  "author": "kiva"
 }
