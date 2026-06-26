@@ -1,6 +1,15 @@
 {
   "name": "@open-leo/core",
   "version": "0.1.0",
+  "description": "Confirm-then-execute AI agent harness — loop, tool registry, role policy, store & transport interfaces.",
+  "keywords": [
+    "ai",
+    "agents",
+    "llm",
+    "human-in-the-loop",
+    "approval",
+    "open-leo"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -11,11 +20,24 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kish613/Open-leo.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/kish613/Open-leo#readme",
+  "bugs": "https://github.com/kish613/Open-leo/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "author": "kiva",
   "license": "Apache-2.0"

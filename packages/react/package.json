@@ -1,6 +1,15 @@
 {
   "name": "@open-leo/react",
   "version": "0.1.0",
+  "description": "React hook, chat panel, and approval-card UI for Open-leo.",
+  "keywords": [
+    "ai",
+    "agents",
+    "llm",
+    "human-in-the-loop",
+    "approval",
+    "open-leo"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -12,7 +21,9 @@
     "./styles.css": "./dist/styles.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean && cp src/styles.css dist/styles.css",
@@ -32,6 +43,17 @@
     "@types/react-dom": "^18",
     "@testing-library/react": "^16",
     "jsdom": "^25"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kish613/Open-leo.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/kish613/Open-leo#readme",
+  "bugs": "https://github.com/kish613/Open-leo/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "author": "kiva",
   "license": "Apache-2.0"

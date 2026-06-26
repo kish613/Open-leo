@@ -1,6 +1,15 @@
 {
   "name": "@open-leo/store-postgres",
   "version": "0.1.0",
+  "description": "Postgres-backed durable approvals & audit store for Open-leo.",
+  "keywords": [
+    "ai",
+    "agents",
+    "llm",
+    "human-in-the-loop",
+    "approval",
+    "open-leo"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -12,7 +21,9 @@
   },
   "files": [
     "dist",
-    "src/migrations"
+    "src/migrations",
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean && cp -r src/migrations dist/migrations",
@@ -27,6 +38,17 @@
   "devDependencies": {
     "pg": "^8.13.0",
     "@types/pg": "^8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kish613/Open-leo.git",
+    "directory": "packages/store-postgres"
+  },
+  "homepage": "https://github.com/kish613/Open-leo#readme",
+  "bugs": "https://github.com/kish613/Open-leo/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "author": "kiva",
   "license": "Apache-2.0"
