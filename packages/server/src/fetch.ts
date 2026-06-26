@@ -32,23 +32,41 @@ export function createFetchHandler(opts: FetchHandlerOptions): (req: Request) =>
     const controller = new AbortController();
     if (req.signal) {
       if (req.signal.aborted) controller.abort();
-      else req.signal.addEventListener("abort", () => controller.abort());
+      else req.signal.addEventListener("abort", () => controller.abort(), { once: true });
     }
 
     const encoder = new TextEncoder();
+    // Once the consumer cancels (client disconnect), enqueue/close throw on the
+    // controller. Guard every write so a late emit from the loop is a silent no-op,
+    // matching the Node adapters where res.write() after close never throws.
+    let closed = false;
     const stream = new ReadableStream<Uint8Array>({
       async start(ctrl) {
-        const emit = (e: StreamEvent) => ctrl.enqueue(encoder.encode(sseFrame(e)));
+        const emit = (e: StreamEvent) => {
+          if (closed) return;
+          try {
+            ctrl.enqueue(encoder.encode(sseFrame(e)));
+          } catch {
+            closed = true;
+          }
+        };
         try {
           await opts.handler.handle(body, auth as LeoAuth, emit, controller.signal);
         } catch {
           emit(STREAM_ERROR_EVENT);
           emit({ type: "done" });
         } finally {
-          ctrl.close();
+          if (!closed) {
+            try {
+              ctrl.close();
+            } catch {
+              /* already closed by cancel() */
+            }
+          }
         }
       },
       cancel() {
+        closed = true;
         controller.abort();
       },
     });

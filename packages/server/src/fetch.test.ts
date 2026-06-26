@@ -113,4 +113,31 @@ describe("createFetchHandler", () => {
     await res.text();
     expect(sawAborted).toBe(true);
   });
+
+  it("makes emit a no-op after the client cancels mid-stream (does not throw on the closed controller)", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    let emitThrew: boolean | null = null;
+    const slow = {
+      handle: async (_b: unknown, _a: unknown, emit: (e: StreamEvent) => void) => {
+        emit({ type: "delta", text: "first" });
+        await gate;
+        try {
+          emit({ type: "delta", text: "second" }); // arrives AFTER the consumer cancelled
+          emit({ type: "done" });
+          emitThrew = false;
+        } catch {
+          emitThrew = true; // buggy code: enqueue on a cancelled controller throws
+        }
+      },
+    };
+    const route = createFetchHandler({ handler: slow as any, authenticate: authOk });
+    const res = await route(post({ messages: [] }));
+    const reader = res.body!.getReader();
+    await reader.read();   // consume "first"
+    await reader.cancel(); // client disconnects → stream cancel() runs
+    release();             // handler resumes and emits into the cancelled stream
+    await new Promise((r) => setTimeout(r, 20));
+    expect(emitThrew).toBe(false);
+  });
 });
