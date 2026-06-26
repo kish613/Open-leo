@@ -128,6 +128,10 @@ importers:
       '@open-leo/core':
         specifier: workspace:*
         version: link:../core
+    devDependencies:
+      '@open-leo/store-conformance':
+        specifier: workspace:*
+        version: link:../store-conformance
 
   packages/store-postgres:
     dependencies:
@@ -151,6 +155,9 @@ importers:
       '@libsql/client':
         specifier: ^0.17.4
         version: 0.17.4
+      '@open-leo/store-conformance':
+        specifier: workspace:*
+        version: link:../store-conformance
 
   packages/transport-ai-sdk:
     dependencies:

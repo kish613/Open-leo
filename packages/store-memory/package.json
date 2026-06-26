@@ -31,6 +31,9 @@
   "dependencies": {
     "@open-leo/core": "workspace:*"
   },
+  "devDependencies": {
+    "@open-leo/store-conformance": "workspace:*"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kish613/Open-leo.git",

@@ -14,7 +14,7 @@
   },
   "dependencies": { "@open-leo/core": "workspace:*" },
   "peerDependencies": { "@libsql/client": ">=0.14.0" },
-  "devDependencies": { "@libsql/client": "^0.17.4" },
+  "devDependencies": { "@libsql/client": "^0.17.4", "@open-leo/store-conformance": "workspace:*" },
   "repository": { "type": "git", "url": "git+https://github.com/kish613/Open-leo.git", "directory": "packages/store-sqlite" },
   "homepage": "https://github.com/kish613/Open-leo#readme",
   "bugs": "https://github.com/kish613/Open-leo/issues",
