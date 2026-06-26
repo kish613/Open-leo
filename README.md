@@ -73,7 +73,7 @@ The model can *propose* anything; it can *change* nothing on its own. A tampered
 | **`@open-leo/transport-ai-sdk`** | A `ModelTransport` implemented over the [Vercel AI SDK](https://sdk.vercel.ai). Pass any AI SDK model. |
 | **`@open-leo/store-postgres`** | A `LeoStore` backed by [`pg`](https://node-postgres.com), with a bundled migration. |
 | **`@open-leo/store-memory`** | An in-memory `LeoStore` for demos and tests. |
-| **`@open-leo/server`** | `createChatHandler` (framework-neutral) + `createExpressRoute` + `createVercelHandler` SSE adapters. |
+| **`@open-leo/server`** | `createChatHandler` (framework-neutral) + `createFetchHandler` (Web `Request`→`Response`, runs on Next.js App Router / Hono / Cloudflare Workers / Deno / Bun) + `createExpressRoute` + `createVercelHandler` SSE adapters. |
 | **`@open-leo/react`** | `useHumphreyChat` hook, `HumphreyPanel`/`Composer`/`MessageList`/`ActionCard`/`Launcher`, an SSE client, and base CSS. |
 
 ## Install
@@ -166,6 +166,20 @@ app.listen(3001);
 ```
 
 On Vercel instead, use `createVercelHandler({ handler, authenticate, rateLimit })` as your route handler — same arguments.
+
+On **Next.js App Router** (or Hono / Cloudflare Workers / Deno / Bun), use the Web-standard handler — it *is* a route handler:
+
+```ts
+// app/api/humphrey/route.ts
+import { createFetchHandler } from "@open-leo/server";
+
+export const runtime = "nodejs"; // use "edge" once your store is edge-capable
+export const POST = createFetchHandler({
+  handler,                       // same createChatHandler(...) as above
+  authenticate: async (req) => { /* read headers/cookies from the Web Request */ return /* LeoAuth | null */; },
+  rateLimit,                     // optional
+});
+```
 
 ### 3. Wire the frontend (React)
 
@@ -360,7 +374,7 @@ After an approved mutation, the loop can resume to take the next step (which, if
 
 **`@open-leo/core`** — `runConversation`, `buildResumeMessages`, `createToolRegistry`, `defaultRolePolicy`, `rolesForTool`, `isRoleAllowed`, `filterToolDefsForRole`, `buildSystemPrompt`, `createInMemoryRateLimit`, `isPendingExpired`, `ToolError`, `DEFAULT_PENDING_TTL_MS`, plus all types (`LeoToolDef`, `ToolRegistry`, `RolePolicy`, `LeoStore`, `ModelTransport`, `StreamEvent`, `ActionPreview`, `PendingAction`, `ChatRequest`, `HumphreyMessage`, `LeoAuth`, …).
 
-**`@open-leo/server`** — `createChatHandler(deps)`, `createExpressRoute(opts)`, `createVercelHandler(opts)`.
+**`@open-leo/server`** — `createChatHandler(deps)`, `createFetchHandler(opts)` / `createNextRoute(opts)`, `createExpressRoute(opts)`, `createVercelHandler(opts)`.
 
 **`@open-leo/transport-ai-sdk`** — `createAiSdkTransport({ model })`.
 
