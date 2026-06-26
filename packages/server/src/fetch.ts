@@ -56,3 +56,9 @@ export function createFetchHandler(opts: FetchHandlerOptions): (req: Request) =>
     return new Response(stream, { headers: SSE_HEADERS });
   };
 }
+
+/**
+ * Alias for `createFetchHandler`, for discoverability in Next.js App Router routes:
+ *   export const POST = createNextRoute({ handler, authenticate, rateLimit });
+ */
+export const createNextRoute = createFetchHandler;
