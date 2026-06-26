@@ -73,6 +73,7 @@ The model can *propose* anything; it can *change* nothing on its own. A tampered
 | **`@open-leo/transport-ai-sdk`** | A `ModelTransport` implemented over the [Vercel AI SDK](https://sdk.vercel.ai). Pass any AI SDK model. |
 | **`@open-leo/store-postgres`** | A `LeoStore` backed by [`pg`](https://node-postgres.com), with a bundled migration. |
 | **`@open-leo/store-sqlite`** | A `LeoStore` backed by [libSQL](https://github.com/tursodatabase/libsql) — a local file (zero-infra), Turso, or edge. Bundled schema + `migrate()`. |
+| **`@open-leo/store-conformance`** | A reusable Vitest suite that certifies any `LeoStore` against the safety contract — so a new store adapter can self-verify. |
 | **`@open-leo/store-memory`** | An in-memory `LeoStore` for demos and tests. |
 | **`@open-leo/server`** | `createChatHandler` (framework-neutral) + `createFetchHandler` (Web `Request`→`Response`, runs on Next.js App Router / Hono / Cloudflare Workers / Deno / Bun) + `createExpressRoute` + `createVercelHandler` SSE adapters. |
 | **`@open-leo/react`** | `useHumphreyChat` hook, `HumphreyPanel`/`Composer`/`MessageList`/`ActionCard`/`Launcher`, an SSE client, and base CSS. |
@@ -265,7 +266,17 @@ interface LeoStore {
 }
 ```
 
-Use `createMemoryStore()`, `createPostgresStore(pool)`, or implement the interface against your own datastore (Prisma, Drizzle, Mongo, …).
+Use `createMemoryStore()`, `createPostgresStore(pool)`, `createSqliteStore(client)`, or implement the interface against your own datastore (Prisma, Drizzle, Mongo, …).
+
+**Certifying a custom store.** Run the shared conformance suite against your adapter to prove it honors the contract the harness relies on — atomic single-use claim, expiry compatibility, JSON fidelity, cancel semantics:
+
+```ts
+// my-store.conformance.test.ts
+import { runStoreConformance } from "@open-leo/store-conformance";
+import { createMyStore } from "./my-store.js";
+
+runStoreConformance(() => createMyStore(), { name: "my-store" });
+```
 
 ### Model transport (`ModelTransport`)
 
@@ -397,6 +408,8 @@ After an approved mutation, the loop can resume to take the next step (which, if
 **`@open-leo/store-postgres`** — `createPostgresStore(pool)`, `MIGRATION_SQL_PATH`.
 
 **`@open-leo/store-sqlite`** — `createSqliteStore(client)`, `migrate(client)`, `MIGRATION_SQL`.
+
+**`@open-leo/store-conformance`** — `runStoreConformance(makeStore, { name?, skip? })`.
 
 **`@open-leo/store-memory`** — `createMemoryStore()`.
 
