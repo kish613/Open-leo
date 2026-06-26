@@ -139,6 +139,9 @@ importers:
         specifier: workspace:*
         version: link:../core
     devDependencies:
+      '@open-leo/store-conformance':
+        specifier: workspace:*
+        version: link:../store-conformance
       '@types/pg':
         specifier: ^8
         version: 8.20.0
