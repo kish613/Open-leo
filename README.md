@@ -72,6 +72,7 @@ The model can *propose* anything; it can *change* nothing on its own. A tampered
 | **`@open-leo/core`** | The harness: the agent loop (`runConversation`), the tool registry/dispatcher, `RolePolicy`, the `LeoStore` interface, the system-prompt builder, the `ModelTransport` interface, and all shared types. No I/O, no framework, no provider. |
 | **`@open-leo/transport-ai-sdk`** | A `ModelTransport` implemented over the [Vercel AI SDK](https://sdk.vercel.ai). Pass any AI SDK model. |
 | **`@open-leo/store-postgres`** | A `LeoStore` backed by [`pg`](https://node-postgres.com), with a bundled migration. |
+| **`@open-leo/store-sqlite`** | A `LeoStore` backed by [libSQL](https://github.com/tursodatabase/libsql) — a local file (zero-infra), Turso, or edge. Bundled schema + `migrate()`. |
 | **`@open-leo/store-memory`** | An in-memory `LeoStore` for demos and tests. |
 | **`@open-leo/server`** | `createChatHandler` (framework-neutral) + `createFetchHandler` (Web `Request`→`Response`, runs on Next.js App Router / Hono / Cloudflare Workers / Deno / Bun) + `createExpressRoute` + `createVercelHandler` SSE adapters. |
 | **`@open-leo/react`** | `useHumphreyChat` hook, `HumphreyPanel`/`Composer`/`MessageList`/`ActionCard`/`Launcher`, an SSE client, and base CSS. |
@@ -340,6 +341,21 @@ const store = createPostgresStore(pool);
 
 It creates four tables — `leo_pending_actions`, `leo_audit`, `leo_conversations`, `leo_messages`. All queries are parameterized.
 
+### Using SQLite / libSQL
+
+Zero-infra default — a local file, Turso, or an edge runtime, all via the libSQL client:
+
+```ts
+import { createClient } from "@libsql/client";
+import { createSqliteStore, migrate } from "@open-leo/store-sqlite";
+
+const client = createClient({ url: "file:leo.db" });   // or libsql://… + authToken, or ":memory:"
+await migrate(client);                                   // idempotent; creates the leo_* tables
+const store = createSqliteStore(client);
+```
+
+On an edge runtime, import the HTTP client instead: `import { createClient } from "@libsql/client/web"`.
+
 ### Choosing a provider
 
 ```ts
@@ -379,6 +395,8 @@ After an approved mutation, the loop can resume to take the next step (which, if
 **`@open-leo/transport-ai-sdk`** — `createAiSdkTransport({ model })`.
 
 **`@open-leo/store-postgres`** — `createPostgresStore(pool)`, `MIGRATION_SQL_PATH`.
+
+**`@open-leo/store-sqlite`** — `createSqliteStore(client)`, `migrate(client)`, `MIGRATION_SQL`.
 
 **`@open-leo/store-memory`** — `createMemoryStore()`.
 
