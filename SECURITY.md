@@ -5,7 +5,7 @@
 If you discover a security vulnerability in Open-leo, please report it privately.
 **Do not open a public issue for security problems.**
 
-- Email: `<SECURITY-CONTACT>`  <!-- maintainer: fill in before going public -->
+- Email: `feedback@inteltree.co.uk`
 - Or use GitHub's private vulnerability reporting (Security → Report a vulnerability).
 
 Please include: affected package/version, a description, and reproduction steps if possible.
