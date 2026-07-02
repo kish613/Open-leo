@@ -42,4 +42,5 @@ export interface SkillStore {
 export type SkillEvent =
   | { type: "learned"; skill: LearnedSkill }
   | { type: "used"; name: string }
+  | { type: "offered"; name: string }
   | { type: "rejected"; signature: string };

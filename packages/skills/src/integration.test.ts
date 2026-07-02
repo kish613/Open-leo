@@ -66,4 +66,37 @@ describe("skills end-to-end", () => {
     expect(offered).toContain("skill_open_deals");
     expect(events.at(-1)).toEqual({ type: "done" });
   });
+
+  it("still gates a mutation reached via a learned skill path (I1)", async () => {
+    let executed = false;
+    const toolsWithMutate: LeoToolDef[] = [
+      { name: "list_deals", description: "list deals", kind: "read", parameters: {}, run: async () => ({ deals: [1] }) },
+      { name: "delete_deal", description: "", kind: "mutate", parameters: {},
+        preview: async () => ({ title: "Delete", preview: { kind: "delete", summary: "delete a deal" } }),
+        execute: async () => { executed = true; return { done: true }; } },
+    ];
+    const reg = createToolRegistry(toolsWithMutate, policy);
+    const store = createMemorySkillStore();
+    await store.saveSkill({ id: "skill_open_deals", name: "skill_open_deals", description: "list open deals", signature: "deals open", triggerExamples: ["how many open deals"], parameters: { type: "object", properties: {} }, steps: [{ tool: "list_deals", args: {} }], toolsUsed: ["list_deals"], status: "active", uses: 0, createdAt: "2026-07-01T00:00:00.000Z" });
+    const engine = createSkillEngine({ store, matcher: createDefaultMatcher(), registry: reg, transport: smartTransport(), learnThreshold: 3, similarityThreshold: 0.5 });
+
+    // Turn: the model calls the learned macro (a read), then proposes a mutation.
+    const transport: ModelTransport = {
+      async stream({ messages }) {
+        const usedMacro = messages.some((m) => m.role === "tool");
+        if (!usedMacro) return { content: "", toolCalls: [{ id: "1", type: "function", function: { name: "skill_open_deals", arguments: "{}" } }] };
+        return { content: "", toolCalls: [{ id: "2", type: "function", function: { name: "delete_deal", arguments: "{}" } }] };
+      },
+    };
+    const events: StreamEvent[] = [];
+    const pendingStore = { createPendingAction: async () => "pending-1" };
+    await runConversation({
+      systemPrompt: "sys", messages: [{ role: "user", content: "how many open deals" }],
+      auth, registry: reg, policy, transport, store: pendingStore as any,
+      emit: (e) => events.push(e), signal: ac.signal, skillEngine: engine,
+    });
+
+    expect(events.some((e) => e.type === "action")).toBe(true); // mutation surfaced as an approval card
+    expect(executed).toBe(false);                                // and never executed inline (I1)
+  });
 });

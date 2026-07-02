@@ -26,7 +26,7 @@ export function createDefaultMatcher(): QueryMatcher {
     similarity(a, b) {
       const A = new Set(tokenize(a));
       const B = new Set(tokenize(b));
-      if (A.size === 0 && B.size === 0) return 1;
+      if (A.size === 0 || B.size === 0) return 0;
       let inter = 0;
       for (const t of A) if (B.has(t)) inter += 1;
       const union = A.size + B.size - inter;

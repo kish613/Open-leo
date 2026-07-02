@@ -16,13 +16,14 @@ export function overlayRegistry(base: ToolRegistry, defs: LeoToolDef[], policy: 
     isMutation: (name) => (extra.has(name) ? extra.get(name)!.kind === "mutate" : base.isMutation(name)),
     isToolAllowedForRole: (name, role) =>
       extra.has(name) ? isRoleAllowed(extra.get(name)!, role, policy) : base.isToolAllowedForRole(name, role),
-    buildModelTools: (role) => [
-      ...base.buildModelTools(role),
-      ...filterToolDefsForRole(defs, role, policy).map((t) => ({
+    buildModelTools: (role) => {
+      const overlay = filterToolDefsForRole(defs, role, policy).map((t) => ({
         type: "function" as const,
         function: { name: t.name, description: t.description, parameters: t.parameters },
-      })),
-    ],
+      }));
+      const overlayNames = new Set(overlay.map((t) => t.function.name));
+      return [...base.buildModelTools(role).filter((t) => !overlayNames.has(t.function.name)), ...overlay];
+    },
     runReadTool: (name, args, auth) => {
       const t = extra.get(name);
       if (t) {

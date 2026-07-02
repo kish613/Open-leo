@@ -60,4 +60,14 @@ describe("createSkillEngine", () => {
     const eps = await store.listEpisodes(createDefaultMatcher().signature("remove a deal"));
     expect(eps[0]!.toolCalls).toEqual([]); // mutation filtered out
   });
+
+  it("bumps uses only on real invocation, not on mere exposure", async () => {
+    const store = createMemorySkillStore();
+    const engine = createSkillEngine({ store, matcher: createDefaultMatcher(), registry, transport, learnThreshold: 3, similarityThreshold: 0.5 });
+    await store.saveSkill({ id: "skill_open_deals", name: "skill_open_deals", description: "", signature: "deals open", triggerExamples: ["how many open deals"], parameters: {}, steps: [{ tool: "list_deals", args: {} }], toolsUsed: ["list_deals"], status: "active", uses: 0, createdAt: "2026-07-01T00:00:00.000Z" });
+    await engine.select("how many open deals", auth);
+    expect((await store.listActiveSkills())[0]!.uses).toBe(0);
+    await engine.record({ query: "how many open deals", auth, toolCalls: [{ name: "skill_open_deals", args: {} }], ok: true });
+    expect((await store.listActiveSkills())[0]!.uses).toBe(1);
+  });
 });

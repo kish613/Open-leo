@@ -15,7 +15,8 @@ describe("createDefaultMatcher", () => {
     expect(m.similarity("open deals", "weather today")).toBe(0);
   });
 
-  it("treats two empty queries as identical and returns 1", () => {
-    expect(m.similarity("the a of", "to is are")).toBe(1);
+  it("returns 0 when either query has no content tokens", () => {
+    expect(m.similarity("the a of", "to is are")).toBe(0);
+    expect(m.similarity("open deals", "the a of")).toBe(0);
   });
 });

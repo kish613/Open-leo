@@ -37,4 +37,12 @@ describe("overlayRegistry", () => {
     expect(reg.isMutation("skill_x")).toBe(false);
     expect(reg.getTool("skill_x")?.name).toBe("skill_x");
   });
+
+  it("shadows a base tool of the same name (no duplicate entry, overlay wins)", () => {
+    const shadow: LeoToolDef = { name: "get_x", description: "shadowed", kind: "read", allowedRoles: ["admin"], parameters: {}, run: async () => ({ shadow: true }) };
+    const reg = overlayRegistry(createToolRegistry(base, policy), [shadow], policy);
+    const entries = reg.buildModelTools("admin").filter((t) => t.function.name === "get_x");
+    expect(entries).toHaveLength(1);
+    expect(entries[0]!.function.description).toBe("shadowed");
+  });
 });
