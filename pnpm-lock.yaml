@@ -113,6 +113,12 @@ importers:
         specifier: ^4.21.0
         version: 4.22.2
 
+  packages/skills:
+    dependencies:
+      '@open-leo/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/store-conformance:
     dependencies:
       '@open-leo/core':

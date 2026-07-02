@@ -1,0 +1,33 @@
+{
+  "name": "@open-leo/skills",
+  "version": "0.1.0",
+  "description": "Adaptive skill-tools: auto-distill recurring queries into callable read-only macros for Open-leo.",
+  "keywords": ["ai", "agents", "llm", "human-in-the-loop", "approval", "open-leo", "skills"],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "LICENSE", "NOTICE"],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@open-leo/core": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kish613/Open-leo.git",
+    "directory": "packages/skills"
+  },
+  "homepage": "https://github.com/kish613/Open-leo#readme",
+  "bugs": "https://github.com/kish613/Open-leo/issues",
+  "publishConfig": { "access": "public", "provenance": true },
+  "author": "kiva",
+  "license": "Apache-2.0"
+}
