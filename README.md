@@ -75,6 +75,7 @@ The model can *propose* anything; it can *change* nothing on its own. A tampered
 | **`@open-leo/store-sqlite`** | A `LeoStore` backed by [libSQL](https://github.com/tursodatabase/libsql) — a local file (zero-infra), Turso, or edge. Bundled schema + `migrate()`. |
 | **`@open-leo/store-conformance`** | A reusable Vitest suite that certifies any `LeoStore` against the safety contract — so a new store adapter can self-verify. |
 | **`@open-leo/store-memory`** | An in-memory `LeoStore` for demos and tests. |
+| **`@open-leo/skills`** | Opt-in adaptive **skill-tools**: detects recurring queries and distills them into callable, read-only macro tools to cut token usage. Wires into `runConversation` via one optional `skillEngine` hook; mutations still flow through the approval gate. |
 | **`@open-leo/server`** | `createChatHandler` (framework-neutral) + `createFetchHandler` (Web `Request`→`Response`, runs on Next.js App Router / Hono / Cloudflare Workers / Deno / Bun) + `createExpressRoute` + `createVercelHandler` SSE adapters. |
 | **`@open-leo/react`** | `useHumphreyChat` hook, `HumphreyPanel`/`Composer`/`MessageList`/`ActionCard`/`Launcher`, an SSE client, and base CSS. |
 
