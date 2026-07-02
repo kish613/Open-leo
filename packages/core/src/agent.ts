@@ -1,10 +1,19 @@
 import { ToolError } from "./errors.js";
+import { overlayRegistry } from "./overlay.js";
 import type { RolePolicy } from "./roles.js";
+import type { SkillEngine } from "./skills.js";
 import type { LeoStore } from "./store.js";
 import type { ToolRegistry } from "./tools.js";
-import type { HumphreyMessage, LeoAuth, ModelMessage, StreamEvent, ToolCall, ToolSchema } from "./types.js";
+import type { HumphreyMessage, Json, LeoAuth, ModelMessage, StreamEvent, ToolCall, ToolSchema } from "./types.js";
 
 type Emit = (event: StreamEvent) => void;
+
+function latestUserText(messages: HumphreyMessage[]): string {
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    if (messages[i]!.role === "user") return messages[i]!.content;
+  }
+  return "";
+}
 
 export interface ModelTransport {
   stream(opts: {
@@ -49,9 +58,21 @@ export async function runConversation(opts: {
   emit: Emit;
   signal: AbortSignal;
   maxStepsOverride?: number;
+  skillEngine?: SkillEngine;
 }): Promise<void> {
   const modelMessages: ModelMessage[] = [{ role: "system", content: opts.systemPrompt }, ...toModelHistory(opts.messages)];
-  const tools = opts.registry.buildModelTools(opts.auth.role);
+  const query = latestUserText(opts.messages);
+  let registry = opts.registry;
+  if (opts.skillEngine) {
+    try {
+      const skillDefs = await opts.skillEngine.select(query, opts.auth);
+      registry = overlayRegistry(opts.registry, skillDefs, opts.policy);
+    } catch {
+      /* skills are best-effort; fall back to the base registry */
+    }
+  }
+  const allCalls: { name: string; args: Json }[] = [];
+  const tools = registry.buildModelTools(opts.auth.role);
   const roleMax = opts.policy.maxSteps(opts.auth.role);
   const maxSteps = opts.maxStepsOverride ? Math.max(1, Math.min(roleMax, opts.maxStepsOverride)) : roleMax;
 
@@ -60,7 +81,14 @@ export async function runConversation(opts: {
       messages: modelMessages, tools, role: opts.auth.role, emit: opts.emit, signal: opts.signal,
     });
 
-    if (toolCalls.length === 0) { opts.emit({ type: "done" }); return; }
+    if (toolCalls.length === 0) {
+      opts.emit({ type: "done" });
+      if (opts.skillEngine) {
+        try { await opts.skillEngine.record({ query, auth: opts.auth, toolCalls: allCalls, ok: true }); }
+        catch { /* learning is best-effort */ }
+      }
+      return;
+    }
     modelMessages.push({ role: "assistant", content: content || null, tool_calls: toolCalls });
 
     let halted = false;
@@ -74,20 +102,20 @@ export async function runConversation(opts: {
         continue;
       }
 
-      if (!opts.registry.getTool(name)) {
+      if (!registry.getTool(name)) {
         modelMessages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ error: `Unknown tool "${name}".` }) });
         opts.emit({ type: "tool_result", toolName: name, ok: false });
         continue;
       }
-      if (!opts.registry.isToolAllowedForRole(name, opts.auth.role)) {
+      if (!registry.isToolAllowedForRole(name, opts.auth.role)) {
         modelMessages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ error: `You don't have access to "${name}".` }) });
         opts.emit({ type: "tool_result", toolName: name, ok: false });
         continue;
       }
 
-      if (opts.registry.isMutation(name)) {
+      if (registry.isMutation(name)) {
         try {
-          const { title, preview } = await opts.registry.buildToolPreview(name, args, opts.auth);
+          const { title, preview } = await registry.buildToolPreview(name, args, opts.auth);
           const pendingActionId = await opts.store.createPendingAction({
             userId: opts.auth.userId, conversationId: opts.conversationId ?? null, toolName: name, args, preview,
           });
@@ -103,10 +131,11 @@ export async function runConversation(opts: {
       }
 
       try {
-        const result = await opts.registry.runReadTool(name, args, opts.auth);
+        const result = await registry.runReadTool(name, args, opts.auth);
         modelMessages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result ?? null) });
         opts.emit({ type: "tool_result", toolName: name, ok: true });
-        const clientEvent = opts.registry.getTool(name)?.clientEvent?.(result);
+        allCalls.push({ name, args });
+        const clientEvent = registry.getTool(name)?.clientEvent?.(result);
         if (clientEvent) opts.emit(clientEvent);
       } catch (err) {
         const message = err instanceof ToolError ? err.message : "That lookup failed.";
